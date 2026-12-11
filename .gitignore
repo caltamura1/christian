@@ -1,0 +1,12 @@
+CNAME
+DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*          # backups (terraform.tfstate.backup) and lock leftovers
+crash.log
+crash.*.log
+*.tfplan             # saved plans contain full resource values
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
