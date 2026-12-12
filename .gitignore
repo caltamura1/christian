@@ -1,12 +1,21 @@
+# macOS Finder metadata (any depth)
+.DS_Store
+
+# Old GitHub Pages custom-domain file
 CNAME
-DS_Store
+
+# Terraform working dir and state
+# (state holds plain-text resource values, and local state is the only copy)
 .terraform/
+*.tfvars
 *.tfstate
-*.tfstate.*          # backups (terraform.tfstate.backup) and lock leftovers
+*.tfstate.*
+*.tfplan
 crash.log
 crash.*.log
-*.tfplan             # saved plans contain full resource values
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+
+# Commit .terraform.lock.hcl: it pins provider versions + checksums

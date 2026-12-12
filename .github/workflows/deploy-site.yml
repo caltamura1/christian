@@ -1,0 +1,59 @@
+# Deploys website CONTENT (site/) to S3 and refreshes CloudFront.
+# Infrastructure is not touched here: that's Terraform, run from your laptop.
+#
+# Setup: repo > Settings > Secrets and variables > Actions > Variables tab
+#   AWS_DEPLOY_ROLE_ARN          = terraform output -raw github_var_AWS_DEPLOY_ROLE_ARN
+#   SITE_BUCKET                  = terraform output -raw github_var_SITE_BUCKET
+#   CLOUDFRONT_DISTRIBUTION_ID   = terraform output -raw github_var_CLOUDFRONT_DISTRIBUTION_ID
+# Variables, not secrets: they're identifiers, and the role only trusts this
+# repo's main branch, so knowing them grants nothing.
+
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch: {} # "Run workflow" button for manual deploys
+
+# id-token: write lets the job request a GitHub-signed OIDC token.
+permissions:
+  id-token: write
+  contents: read
+
+# Never run two deploys at once (two syncs racing each other).
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      # OIDC token -> sts:AssumeRoleWithWebIdentity -> ~1 hour credentials.
+      - name: Assume the deploy role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # Uploads new/changed files and DELETES bucket objects no longer in site/.
+      # Versioning keeps 30 days of previous versions if a deploy goes wrong.
+      - name: Sync site/ to S3
+        run: |
+          aws s3 sync site/ "s3://${{ vars.SITE_BUCKET }}" \
+            --delete \
+            --exclude "*.DS_Store"
+
+      # Edges cache objects (up to a day with CachingOptimized). "/*" is one
+      # invalidation path (first 1,000 paths/month are free).
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*"
