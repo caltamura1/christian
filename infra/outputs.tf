@@ -24,3 +24,8 @@ output "name_servers" {
   description = "Must match what Namecheap (or later Squarespace) lists for the domain."
   value       = aws_route53_zone.main.name_servers
 }
+
+output "contact_api_endpoint" {
+  description = "Raw API Gateway URL (the site calls https://<domain>/api/contact through CloudFront instead)."
+  value       = aws_apigatewayv2_api.contact.api_endpoint
+}

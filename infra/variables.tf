@@ -87,3 +87,12 @@ variable "monthly_budget_usd" {
   description = "Monthly spend that triggers alerts."
   default     = 5
 }
+
+############################################################
+# Contact form
+############################################################
+
+variable "contact_recipient_email" {
+  type        = string
+  description = "Inbox that receives contact form messages. Must be verified in SES (a verification email is sent on first apply)."
+}

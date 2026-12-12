@@ -32,3 +32,21 @@
     border-radius: 5px;
     font-size: 16px;
 }
+/* Honeypot: off-screen rather than display:none, which some bots detect */
+.contact-form .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.contact-form .contact-status {
+    margin-top: 12px;
+    min-height: 1.5em;
+    font-weight: 600;
+}
+
+.contact-form .contact-status.success { color: #1e7b34; }
+.contact-form .contact-status.error   { color: #b00020; }
+.contact-form .contact-status.pending { color: #333; }

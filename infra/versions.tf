@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.23"
     }
+    archive = {
+      source  = "hashicorp/archive" # zips the Lambda code
+      version = "~> 2.7"
+    }
   }
 
   # Local state: terraform.tfstate in this folder (gitignored).

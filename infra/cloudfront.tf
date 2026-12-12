@@ -7,6 +7,18 @@ data "aws_cloudfront_response_headers_policy" "security_headers" {
   name = "Managed-SecurityHeadersPolicy" # HSTS, nosniff, X-Frame-Options, Referrer-Policy
 }
 
+# For /api/*: never cache (every submission must reach Lambda) ...
+data "aws_cloudfront_cache_policy" "caching_disabled" {
+  name = "Managed-CachingDisabled"
+}
+
+# ... and forward the viewer's headers, query string and body, EXCEPT Host.
+# API Gateway routes by its own hostname; forwarding Host: tallwall.tech
+# would make it answer 403.
+data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
+  name = "Managed-AllViewerExceptHostHeader"
+}
+
 # Origin Access Control: CloudFront signs every origin request (SigV4) as
 # this OAC; the bucket policy accepts only those signed requests.
 resource "aws_cloudfront_origin_access_control" "site" {
@@ -48,6 +60,19 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  # Second origin: the contact form API.
+  origin {
+    origin_id   = "api-contact"
+    domain_name = replace(aws_apigatewayv2_api.contact.api_endpoint, "https://", "")
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
   default_cache_behavior {
     target_origin_id           = "s3-site"
     viewer_protocol_policy     = "redirect-to-https"
@@ -61,6 +86,21 @@ resource "aws_cloudfront_distribution" "site" {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.index_rewrite.arn
     }
+  }
+
+  # Behaviors are matched in order before the default: /api/* goes to the
+  # API, everything else to S3. No function here: the index rewrite would
+  # 301 /api/contact to /api/contact/.
+  ordered_cache_behavior {
+    path_pattern               = "/api/*"
+    target_origin_id           = "api-contact"
+    viewer_protocol_policy     = "https-only"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"] # POST requires the full set
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = false
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_disabled.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
   }
 
   viewer_certificate {

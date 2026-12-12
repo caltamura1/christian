@@ -19,3 +19,6 @@ override.tf.json
 *_override.tf.json
 
 # Commit .terraform.lock.hcl: it pins provider versions + checksums
+
+# Terraform-built Lambda zips
+.build/

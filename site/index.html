@@ -186,16 +186,24 @@
        <section class="contact" id="contact">
         <div class="container">
             <h1 class="contact-heading text-lg">Contact - Email me here!</h1>
-            <form action="https://formsubmit.co/86a73a1e911adb3ea645680075b37175" method="POST" class="contact-form">
+            <form id="contact-form" class="contact-form" novalidate>
                 <label for="name">Name:</label>
-                <input type="text" id="name" name="name" placeholder="Full Name" required>
+                <input type="text" id="name" name="name" placeholder="Full Name" maxlength="100" autocomplete="name" required>
 
                 <label for="email">Email:</label>
-                <input type="email" id="email" name="email" placeholder="youremail@gmail.com" required>
+                <input type="email" id="email" name="email" placeholder="youremail@gmail.com" maxlength="254" autocomplete="email" required>
 
                 <label for="message">Request:</label>
-                <textarea name="message" id="message" placeholder="Enter your message here." rows="10"></textarea>
+                <textarea name="message" id="message" placeholder="Enter your message here." rows="10" maxlength="5000" required></textarea>
+
+                <!-- Honeypot: hidden from people, filled in by bots -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Leave this field empty</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
                 <button type="submit" class="btn btn-primary btn-block">Send Email</button>
+                <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
             </form>
         </div>
        </section>
@@ -236,5 +244,6 @@
         </footer>
 
     <script src="js/main.js"></script>
+    <script src="js/contact.js"></script>
 </body>
 </html>
