@@ -136,12 +136,18 @@ export const BENCHMARKS: Benchmark[] = [
   { name: 'Assassin', cr: '8', ac: 15, hp: 78 },
 ];
 
-/** Benchmarks at the closest listed CR. */
+/**
+ * Benchmarks to compare against: the listed CR(s) closest to this one plus the nearest listed CR
+ * on each side, so the right role can match (a CR 3 priest-type vs a CR 3 knight-type).
+ */
 export function benchmarksNear(cr: CR): Benchmark[] {
   const v = crValue(cr);
-  let best = Infinity;
-  for (const b of BENCHMARKS) best = Math.min(best, Math.abs(crValue(b.cr) - v));
-  return BENCHMARKS.filter((b) => Math.abs(crValue(b.cr) - v) === best);
+  const crs = [...new Set(BENCHMARKS.map((b) => crValue(b.cr)))].sort((a, b) => a - b);
+  const below = crs.filter((c) => c < v).pop();
+  const above = crs.find((c) => c > v);
+  const exact = crs.includes(v) ? [v] : [];
+  const keep = new Set([below, ...exact, above].filter((c): c is number => c !== undefined));
+  return BENCHMARKS.filter((b) => keep.has(crValue(b.cr)));
 }
 
 /** Skill defaults: key NPC CR 3; standard and group members CR 1/8-1/2 (generator picks by role). */

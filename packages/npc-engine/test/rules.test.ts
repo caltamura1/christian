@@ -61,8 +61,10 @@ describe('skill defaults', () => {
   it('augments: CR 0-2 -> 1, 3-6 -> 2, 7+ -> 3', () => {
     expect(['0', '2', '3', '6', '7', '12'].map(defaultAugmentCount)).toEqual([1, 1, 2, 2, 3, 3]);
   });
-  it('benchmarks pick the closest listed CR', () => {
-    expect(benchmarksNear('3').map((b) => b.name)).toEqual(['Knight', 'Veteran']);
+  it('benchmarks: the CR itself plus the nearest listed CR on each side', () => {
+    expect(benchmarksNear('3').map((b) => b.name)).toEqual(['Priest', 'Bandit Captain', 'Knight', 'Veteran', 'Gladiator']);
     expect(benchmarksNear('4').map((b) => b.name)).toEqual(['Knight', 'Veteran', 'Gladiator']);
+    expect(benchmarksNear('0').map((b) => b.name)).toEqual(['Commoner', 'Guard', 'Bandit']);
+    expect(benchmarksNear('8').map((b) => b.name)).toEqual(['Mage', 'Assassin']);
   });
 });

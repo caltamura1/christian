@@ -1,0 +1,17 @@
+{
+  "name": "@twt/npc-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "D&D / Cyberpunk NPC Generator web app (tallwall.tech/npc/)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@twt/npc-engine": "*"
+  }
+}

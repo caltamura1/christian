@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D&amp;D / Cyberpunk NPC Generator · TallWallTech</title>
+<meta name="description" content="Free D&amp;D 5e NPC generator for medieval cyberpunk campaigns: full stat blocks, augments and tech-sourced spells, exported as Obsidian Markdown.">
+<meta property="og:title" content="D&amp;D / Cyberpunk NPC Generator">
+<meta property="og:description" content="Roll medieval-cyberpunk NPCs with 5e stat blocks, augments and tech-sourced spells. Copy or download as Markdown.">
+<meta property="og:url" content="https://tallwall.tech/npc/">
+<link rel="icon" href="/images/Icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="site-header wood">
+  <div class="container header-inner">
+    <a class="logo" href="/">TALLWALL<span>TECH</span></a>
+    <a class="back-link" href="/#wall">← Back to the wall</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero container">
+    <p class="eyebrow">Dungeons &amp; Dragons 5e · Medieval cyberpunk</p>
+    <h1 class="title">NPC GENERATOR</h1>
+    <p class="lead">Roll a key NPC, a standard NPC or a whole encounter group. Every NPC gets a full stat block, and all magic comes from tech: augments installed in the body or items they carry.</p>
+  </section>
+
+  <div class="container">
+    <div class="tabs" role="tablist" aria-label="Generator tier">
+      <button class="tab" role="tab" id="tab-basic" aria-selected="true" aria-controls="panel-basic">Basic</button>
+      <button class="tab" role="tab" id="tab-advanced" aria-selected="false" aria-controls="panel-advanced">Advanced</button>
+    </div>
+  </div>
+
+  <section id="panel-advanced" class="container advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden>
+    <div class="card advanced-card">
+      <h2>Advanced</h2>
+      <p>Advanced writes every NPC with AI, knows the campaign's factions and locations, and can save straight into an Obsidian vault. It's private and needs a sign-in.</p>
+      <button class="btn btn--dark" type="button" disabled>Sign in (coming soon)</button>
+    </div>
+  </section>
+
+  <section id="panel-basic" class="container workspace" role="tabpanel" aria-labelledby="tab-basic">
+    <form id="npc-form" class="card controls" novalidate>
+      <fieldset class="modes">
+        <legend class="label">What are you rolling?</legend>
+        <label class="mode"><input type="radio" name="mode" value="key" checked><span>Key NPC</span></label>
+        <label class="mode"><input type="radio" name="mode" value="standard"><span>Standard NPC</span></label>
+        <label class="mode"><input type="radio" name="mode" value="group"><span>Group</span></label>
+      </fieldset>
+      <p class="mode-help" id="mode-help"></p>
+
+      <div class="grid">
+        <label class="field">Role<select name="role" id="role"><option value="">Random</option></select></label>
+        <label class="field">CR<select name="cr" id="cr"><option value="">Default</option></select></label>
+        <label class="field">Race<select name="race" id="race"><option value="">Random</option></select></label>
+        <label class="field">Gender<select name="gender" id="gender"><option value="">Random</option></select></label>
+      </div>
+
+      <details class="more">
+        <summary>More options</summary>
+        <div class="grid">
+          <label class="field field--wide"><span id="name-label">Name</span><input name="name" type="text" maxlength="60" placeholder="Random" autocomplete="off"></label>
+          <label class="field field--wide npc-only">Faction<input name="faction" type="text" maxlength="60" placeholder="Random" autocomplete="off"></label>
+          <label class="field field--wide npc-only">Location<input name="location" type="text" maxlength="60" placeholder="Random" autocomplete="off"></label>
+          <label class="field key-only">Augments<input name="augmentCount" type="number" min="0" max="5" inputmode="numeric" placeholder="By CR"></label>
+          <label class="field npc-only">Tech items<input name="itemCount" type="number" min="0" max="3" inputmode="numeric" placeholder="Auto"></label>
+          <label class="field group-only">Group size<input name="groupSize" type="number" min="2" max="12" value="4" inputmode="numeric"></label>
+          <label class="field group-only">Creature types<select name="groupTypes"><option value="">Auto</option><option value="1">1</option><option value="2">2</option></select></label>
+        </div>
+      </details>
+
+      <button class="btn btn--yellow generate" type="submit">Generate</button>
+      <p class="error" id="form-error" role="alert"></p>
+    </form>
+
+    <article class="card result" aria-live="polite">
+      <div class="toolbar">
+        <div class="file">
+          <span class="file-name" id="file-name">—</span>
+          <span class="seed" id="seed"></span>
+        </div>
+        <div class="actions">
+          <button class="btn btn--small" type="button" id="reroll">Reroll</button>
+          <button class="btn btn--small" type="button" id="view-toggle" aria-pressed="false">Markdown</button>
+          <button class="btn btn--small" type="button" id="copy">Copy</button>
+          <button class="btn btn--small btn--dark" type="button" id="download">Download .md</button>
+        </div>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+      <div class="sheet" id="preview"></div>
+      <pre class="raw" id="raw" hidden></pre>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> TallWallTech · Est. Buffalo, NY</span>
+    <span>Gear reskins standard 5e equipment. The only new mechanic is augments.</span>
+  </div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
