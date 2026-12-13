@@ -22,3 +22,7 @@ override.tf.json
 
 # Terraform-built Lambda zips
 .build/
+
+# Node dependencies and build output
+node_modules/
+dist/
