@@ -1,0 +1,83 @@
+# Builds and deploys the D&D / Cyberpunk NPC Generator (apps/npc) to s3://<bucket>/npc/.
+# Same OIDC deploy role and variables as deploy-site.yml; no extra setup needed.
+# The site deploy excludes npc/*, and this one only writes under npc/, so they never collide.
+
+name: Deploy NPC generator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/npc/**"
+      - "packages/npc-engine/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-npc.yml"
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-npc
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # npm ci installs exactly what package-lock.json pins (and fails if it's out of date).
+      - name: Install dependencies
+        run: npm ci
+
+      # Engine rules + bulk generation tests. A failing test stops the deploy.
+      - name: Test
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Vite writes hashed files to apps/npc/dist (index.html + assets/index-<hash>.js/css).
+      - name: Build
+        run: npm run build -w @twt/npc-app
+
+      - name: Assume the deploy role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # Two passes so each file gets the right Cache-Control:
+      #  - assets/ have the content hash in their names, so a change = a new file name:
+      #    safe to cache for a year.
+      #  - everything else (index.html) must be re-checked so new hashes are picked up.
+      # --delete is scoped to the npc/ prefix: it only removes old npc files.
+      - name: Upload hashed assets
+        run: |
+          aws s3 sync apps/npc/dist/assets/ "s3://${{ vars.SITE_BUCKET }}/npc/assets/" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable"
+
+      - name: Upload pages
+        run: |
+          aws s3 sync apps/npc/dist/ "s3://${{ vars.SITE_BUCKET }}/npc/" \
+            --delete \
+            --exclude "assets/*" \
+            --cache-control "no-cache"
+
+      # Only the generator's paths; the main site's edge cache is left alone.
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/npc/*"

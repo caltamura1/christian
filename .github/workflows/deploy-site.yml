@@ -44,11 +44,14 @@ jobs:
 
       # Uploads new/changed files and DELETES bucket objects no longer in site/.
       # Versioning keeps 30 days of previous versions if a deploy goes wrong.
+      # npc/ is deployed by deploy-npc.yml: excluded keys are skipped for both
+      # upload and delete, so this sync never touches the NPC generator.
       - name: Sync site/ to S3
         run: |
           aws s3 sync site/ "s3://${{ vars.SITE_BUCKET }}" \
             --delete \
-            --exclude "*.DS_Store"
+            --exclude "*.DS_Store" \
+            --exclude "npc/*"
 
       # Edges cache objects (up to a day with CachingOptimized). "/*" is one
       # invalidation path (first 1,000 paths/month are free).
