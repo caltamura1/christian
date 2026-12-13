@@ -1,18 +1,28 @@
-// TallWallTech site behaviour: "Off the clock" sticky notes + contact form.
+// TallWallTech site behaviour: mobile menu, "Off the clock" sticky notes, contact form.
 document.addEventListener('DOMContentLoaded', () => {
+  // --- Mobile/tablet menu ---
+  const menuBtn = document.getElementById('menu-toggle');
+  const nav = document.getElementById('site-nav');
+  if (menuBtn && nav) {
+    const setMenu = (open) => {
+      nav.classList.toggle('is-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  }
+
   // --- Sticky-note packet: peel to reveal "Off the clock" notes ---
   const toggle = document.getElementById('notes-toggle');
   const notes = document.getElementById('off-the-clock');
   if (toggle && notes) {
-    const hint = toggle.querySelector('span:last-child span:last-child');
+    const hint = toggle.querySelector('.packet-hint');
     toggle.addEventListener('click', () => {
       const open = notes.hidden;
       notes.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (hint) hint.textContent = open ? 'tap to tuck away ▴' : 'tap to peel ▾';
-      if (open) notes.querySelectorAll('.note').forEach((n) => {
-        n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
-      });
     });
   }
 
@@ -28,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form.checkValidity()) { form.reportValidity(); return; }
 
     const fd = new FormData(form);
-    const kind = fd.get('type') === 'support' ? 'Support request' : 'New project';
+    const kind = fd.get('type') === 'support' ? 'Support Request' : 'New Project';
     const payload = {
       name: fd.get('name'),
       email: fd.get('email'),
