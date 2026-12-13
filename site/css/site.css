@@ -124,6 +124,8 @@ h1, h2, h3, p { margin: 0; }
 .brick-status { background: rgba(27,27,27,.85); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
 .brick-name { margin-top: 6px; font-family: var(--display); font-weight: 900; font-size: clamp(26px, 3.2vw, 42px); line-height: 1; }
 .brick-blurb { font-size: 16px; line-height: 1.5; color: #FFF1EB; }
+a.brick:hover { color: #FFFFFF; }
+.brick-link { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 700; color: var(--yellow); overflow-wrap: anywhere; }
 .brick--soon { color: var(--ink); background: repeating-linear-gradient(-45deg, #F1EEE8 0 14px, #EAE4DA 14px 28px); border: 3px dashed var(--rust); border-radius: 3px; }
 .brick--soon .brick-meta { color: var(--rust); }
 .brick--soon .brick-blurb { color: var(--ink-2); }
@@ -311,6 +313,7 @@ h1, h2, h3, p { margin: 0; }
   .brick-blurb { font-size: 13px; line-height: 1.4; }
   .brick--cta { flex-basis: 100%; min-height: 110px; }
   .brick-cta-line { font-size: 14px; }
+  .brick-link { font-size: 12px; }
 
   .credentials { padding-bottom: 64px; }
   .certs { gap: 22px 14px; margin-bottom: 56px; }
