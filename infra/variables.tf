@@ -96,3 +96,22 @@ variable "contact_recipient_email" {
   type        = string
   description = "Inbox that receives contact form messages. Must be verified in SES (a verification email is sent on first apply)."
 }
+
+###########################################################
+# Firebase W4D Records
+############################################################
+
+variable "firebase_w4d_cname" {
+  type = string
+  description = "CNAME record for Whats for Dinner app in Firestore"
+}
+
+variable "firebase_w4d_txt" {
+  type = string
+  description = "TXT record for Whats for Dinner app in Firestore"
+}
+
+variable "firebase_w4d_mint_cert" {
+  type = string
+  description = "TXT certificate record."
+}

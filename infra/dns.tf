@@ -103,3 +103,37 @@ resource "aws_route53_record" "site_alias" {
     evaluate_target_health = false
   }
 }
+
+### DNS for Whats For Dinner App ###
+
+# resource "aws_route53_record" "twt_wfd_cname" {
+#   zone_id = aws_route53_zone.main.zone_id
+#   name    = "whatsfordinner.tallwall.tech"
+#   type    = "CNAME"
+#   ttl     = 300
+#   records = [var.firebase_w4d_cname]
+# }
+
+resource "aws_route53_record" "twt_wfd_a" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "whatsfordinner.tallwall.tech"
+  type    = "A"
+  ttl     = 300
+  records = ["199.36.158.100"]
+}
+
+resource "aws_route53_record" "twt_wfd_txt" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "whatsfordinner.tallwall.tech"
+  type    = "TXT"
+  ttl     = 300
+  records = [var.firebase_w4d_txt]
+}
+
+resource "aws_route53_record" "twt_wfd_acme" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_acme-challenge.whatsfordinner.tallwall.tech"
+  type    = "TXT"
+  ttl     = 300
+  records = [var.firebase_w4d_mint_cert]
+}
